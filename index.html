@@ -6,7 +6,7 @@
 <title>Bruna.cr · A tu paso</title>
 <meta name="description" content="Bruna.cr: sneakers originales en Costa Rica. Mirá lo disponible en tu talla, reservá o apartá.">
 <link rel="icon" href="assets/cisne.png">
-<link rel="preload" as="image" href="assets/portada/p1.jpg">
+<link rel="preload" as="image" href="assets/portada/b01.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -30,8 +30,8 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:600;font-size:15px}
   .btn.main{background:var(--coral);color:#fff}
   .btn.alt{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
-  .dots{position:absolute;right:22px;bottom:40px;z-index:3;display:flex;gap:6px}
-  .dots i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.5);transition:.3s}
+  .dots{position:absolute;right:22px;bottom:40px;z-index:3;display:flex;gap:4px}
+  .dots i{width:5px;height:5px;border-radius:9px;background:rgba(255,255,255,.5);transition:.3s}
   .dots i.on{width:20px;background:#fff}
   /* Compu: texto a la izquierda y foto a la derecha, para no estirar las fotos verticales */
   @media(min-width:960px){
@@ -147,10 +147,26 @@
 <script src="assets/site.js" data-variant="overlay"></script>
 
 <section class="hero" id="hero">
-  <div class="sl on" style="background-image:url(assets/portada/p1.jpg)"></div>
-  <div class="sl" style="background-image:url(assets/portada/p2.jpg)"></div>
-  <div class="sl" style="background-image:url(assets/portada/p3.jpg)"></div>
-  <div class="sl" style="background-image:url(assets/portada/p5.jpg)"></div>
+  <div class="sl on" style="background-image:url(assets/portada/b01.jpg)"></div>
+  <div class="sl" data-bg="assets/portada/b02.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b03.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b04.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b05.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b06.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b07.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b08.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b09.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b10.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b11.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b12.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b13.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b14.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b15.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b16.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b17.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b18.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b19.jpg"></div>
+  <div class="sl" data-bg="assets/portada/b20.jpg"></div>
   <div class="tx">
     <div class="kick">SALOMON · RUN · TRAIL · LIFESTYLE</div>
     <h1>A tu paso.</h1>
@@ -282,9 +298,12 @@
   s.forEach((_, i) => { const e = document.createElement("i"); if (!i) e.className = "on"; d.appendChild(e); });
   const dots = [...d.children]; let k = 0;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const load = el => { if (el && el.dataset.bg) { el.style.backgroundImage = "url(" + el.dataset.bg + ")"; delete el.dataset.bg; } };
+  load(s[1]);
   setInterval(() => {
     s[k].classList.remove("on"); dots[k].classList.remove("on");
     k = (k + 1) % s.length;
+    load(s[k]); load(s[(k + 1) % s.length]);
     s[k].classList.add("on"); dots[k].classList.add("on");
   }, 5000);
 })();
