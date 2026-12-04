@@ -602,7 +602,7 @@ function openSheet(k){
   gcEvent("ver-par-"+(g.modelo+" "+g.color).toLowerCase().replace(/[^a-z0-9]+/g,"-"), modelName(g.modelo)+" "+g.color);
   current = g; pickSize = state.size && g.items.some(i=>i.talla===state.size) ? state.size : null;
   if (!pickSize){ const only = uniqSizes(g.items); if (only.length === 1) pickSize = only[0]; }
-  try { window.metaTrack && metaTrack("ViewContent", {content_name: modelName(g.modelo)+" "+g.color, content_category: g.modelo}); } catch(e){}
+  try { const ps = g.items.filter(i=>i.precio); window.metaTrack && metaTrack("ViewContent", {content_ids: [slugOf(g)], content_type: "product_group", content_name: modelName(g.modelo)+" "+g.color, content_category: g.modelo, currency: "CRC", value: ps.length ? Math.min(...ps.map(effP)) : undefined}); } catch(e){}
   drawSheet();
   $("scrim").classList.add("on"); $("sheet").classList.add("on"); document.body.classList.add("sheet-open");
 }
@@ -635,7 +635,7 @@ function drawSheet(){
       ${wS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Vienen en camino <span>· reservá o apartá</span></div><div class="tags">${tagRow(wS)}</div></div>`:""}
       <div class="cta stick">
         <a class="btn main${pickSize?"":" off"}" href="https://ig.me/m/${IG_USER}" target="_blank" rel="noopener" id="ig">${ctaTxt}</a>
-        <div class="paso">${pickSize ? "Al tocar, copiamos tu pedido y se abre nuestro chat: solo pegalo y envialo." : "Tocá tu talla arriba y te armamos el pedido."}</div>
+        <div class="paso">${pickSize ? "Al tocar, copiamos tu pedido y se abre nuestro chat: solo pegalo y envialo. Sujeto a confirmación de disponibilidad." : "Tocá tu talla arriba y te armamos el pedido."}</div>
       </div>
       <div class="garant"><span>100% originales</span><span>Envío en 1 a 2 días</span><span>Pagá por SINPE o tarjeta</span></div>
       <div class="note">¿Dudas con la talla? Escribinos igual y te ayudamos. <button class="linkbtn" id="copy">Solo copiar el mensaje</button></div>
@@ -650,7 +650,13 @@ function drawSheet(){
     if (!pickSize){ ev.preventDefault(); const t = $("sheet").querySelector(".tags"); if (t){ t.scrollIntoView({behavior:"smooth", block:"center"}); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); } toast("Primero elegí tu talla"); return; }
     copy();
     gcEvent("pedir-"+slugOf(g), "Pedir "+modelName(g.modelo)+" "+g.color);
-    try { window.metaTrack && metaTrack("InitiateCheckout", {content_name: modelName(g.modelo)+" "+g.color, currency: "CRC", value: +(prTxt.replace(/[^0-9]/g,"").slice(-6)) || undefined}); } catch(e){}
+    try {
+      const lst = sel.filter(ready).length ? sel.filter(ready) : sel, ps = lst.filter(i=>i.precio);
+      const val = ps.length ? Math.min(...ps.map(effP)) : undefined;
+      const ev = {content_ids: [slugOf(g)+"-"+String(pickSize).toLowerCase().replace(/[^a-z0-9.]+/g,"-")], content_type: "product", content_name: modelName(g.modelo)+" "+g.color+" talla "+sizeLong(pickSize), content_category: g.modelo, currency: "CRC", value: val, contents: [{id: slugOf(g), quantity: 1, item_price: val}]};
+      window.metaTrack && metaTrack("AddToCart", ev);
+      window.metaTrack && metaTrack("InitiateCheckout", ev);
+    } catch(e){}
   });
   $("share").onclick = async () => {
     const url = location.origin + location.pathname + "#par-" + slugOf(g), title = `${modelName(g.modelo)} ${g.color} · Bruna.cr`;

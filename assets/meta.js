@@ -1,6 +1,7 @@
 /* Pixel de Meta (Facebook/Instagram Ads). Para activarlo, poner aquí el ID del conjunto de datos/pixel de Bruna.
    Mientras esté vacío no se carga nada. Eventos que manda la web:
-   PageView (cada página), ViewContent (abrir un par), InitiateCheckout (tocar "Pedir/Reservar por Instagram"),
+   PageView (cada página), ViewContent (abrir un par), AddToCart + InitiateCheckout (tocar "Pedir/Reservar por Instagram",
+   con el par, la talla y el precio), Contact ("Escribinos" en la portada),
    Search (buscador) y Lead (tocar "Avisame"). */
 (function () {
   var META_PIXEL_ID = "";
