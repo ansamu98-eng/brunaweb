@@ -425,7 +425,7 @@ function parseStock(d){
   real = real.filter(i => ready(i) || !sK.has(canonKey(i))).concat(sAdd);
   const have = new Set(real.map(canonKey)), pre = [];
   (d.p||[]).forEach(a => expandTallas(a[2]).forEach(t => {
-    const it = cleanItem({modelo:a[0], color:a[1], talla:t, estado:"En camino", precio:a[3], promo:a[4], pre:1});
+    const it = cleanItem({modelo:a[0], color:a[1], talla:t, estado:"En camino", precio:a[3], promo:a[4], pre:1, eta:PRE_ETA});
     const k = canonKey(it); if (have.has(k)) return; have.add(k); pre.push(it);
   }));
   const all = real.concat(pre);
@@ -433,10 +433,14 @@ function parseStock(d){
 }
 const effP = i => i.promo>0 ? i.promo : i.precio;
 // ---------- fecha estimada de llegada (la más próxima de los pares libres en camino) ----------
+// Preórdenes: se muestran como "Próximo restock" con este mes (cambiar acá cuando toque)
+const PRE_ETA = "2027-01-31", PRE_LBL = "enero 2027", PRE_CORTO = "ene 2027";
+const isPreEta = d => d && d.getTime() === new Date(PRE_ETA+"T00:00:00").getTime();
+const etaPhrase = (d, long) => isPreEta(d) ? "Próximo restock: " + PRE_LBL : "Llega aprox. " + (long ? "el " : "") + fmtEta(d, long);
 function etaDate(list){ const hoy = new Date(); hoy.setHours(0,0,0,0); const ds = list.filter(i=>!ready(i)&&i.eta).map(i=>{ const d = new Date(i.eta+"T00:00:00"); return isNaN(d) ? null : d < hoy ? new Date(hoy.getTime()+7*864e5) : d; }).filter(Boolean); return ds.length ? new Date(Math.min(...ds)) : null; }
 const fmtEta = (d, long) => d.toLocaleDateString("es-CR", {day:"numeric", month: long ? "long" : "short"}).replace(".","");
-const etaLine = (list, way) => { const d = way && etaDate(list); return d ? `<span class="eta">Llega aprox. ${fmtEta(d)}</span>` : ""; };
-function tagEta(g, t){ const l = g.items.filter(i=>i.talla===t); if (l.some(ready)) return ""; const d = etaDate(l); return d ? `<small class="te"> · ${fmtEta(d)}</small>` : ""; }
+const etaLine = (list, way) => { const d = way && etaDate(list); return d ? `<span class="eta">${etaPhrase(d)}</span>` : ""; };
+function tagEta(g, t){ const l = g.items.filter(i=>i.talla===t); if (l.some(ready)) return ""; const d = etaDate(l); return d ? `<small class="te"> · ${isPreEta(d) ? PRE_CORTO : fmtEta(d)}</small>` : ""; }
 const isPromo = i => i.promo>0 && i.precio>0;
 const pctOff = list => Math.max(0, ...list.filter(isPromo).map(i=>Math.round((1-i.promo/i.precio)*100)));
 const promoPool = () => items.filter(i => isPromo(i) && !i.twin);
@@ -619,7 +623,7 @@ function drawSheet(){
   const sizeTxt = pickSize ? ` en talla ${sizeShort(pickSize)}${sysOf(pickSize)==="W"?" (mujer)":sysOf(pickSize)==="M"?" (hombre)":""}` : "";
   const parUrl = location.origin + location.pathname + "#par-" + slugOf(g);
   const prTxt = pr ? pr.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
-  const etaTxt = pickSize && !selReady && etaDate(sel) ? " (llega aprox. el " + fmtEta(etaDate(sel), 1) + ")" : "";
+  const etaTxt = pickSize && !selReady && etaDate(sel) ? " (" + etaPhrase(etaDate(sel), 1).toLowerCase() + ")" : "";
   const msg = pickSize
     ? `¡Hola Bruna! Quiero pedir estos:\n• ${modelName(g.modelo)} ${g.color}\n• Talla ${sizeLong(pickSize)}${cmOf(pickSize)?" ("+cmOf(pickSize)+")":""}\n• ${selReady ? "Entrega inmediata" : "Viene en camino"+etaTxt}${prTxt ? " · "+prTxt : ""}\n${parUrl}\n${selReady ? "¿Me ayudan con el pedido?" : "¿Cómo hago para reservarlos?"}`
     : `¡Hola Bruna! Me interesan los ${modelName(g.modelo)} ${g.color}. ¿Qué tallas tienen?\n${parUrl}`;
@@ -630,7 +634,7 @@ function drawSheet(){
       <div class="mdl">${esc(modelName(g.modelo))}</div>
       <h3>${esc(g.color)}</h3>
       ${pr?`<div class="pr">${pr}</div>`:""}
-      ${pickSize && !selReady && etaDate(sel) ? `<div class="eta">Llega aprox. el ${fmtEta(etaDate(sel), 1)}</div>` : ""}
+      ${pickSize && !selReady && etaDate(sel) ? `<div class="eta">${etaPhrase(etaDate(sel), 1)}</div>` : ""}
       ${rS.length?`<div class="grp"><div class="t"><i style="background:var(--ready)"></i>Listos para entregar <span>· 1 a 2 días hábiles</span></div><div class="tags">${tagRow(rS)}</div></div>`:""}
       ${wS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Vienen en camino <span>· reservá o apartá</span></div><div class="tags">${tagRow(wS)}</div></div>`:""}
       <div class="cta stick">
