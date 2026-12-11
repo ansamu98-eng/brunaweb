@@ -50,6 +50,8 @@ def bajar_productos():
 
 def main():
     out = json.load(open("stock/stock.json", encoding="utf-8"))
+    out.pop("s", None)
+    json.dump(out, open("stock/stock.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     precios = {}
     try:
         for r in csv.DictReader(open("precios.csv", encoding="utf-8")):
@@ -64,11 +66,7 @@ def main():
         print("Salomon CR no respondio:", e)
         prods = None
     if not prods or not precios:
-        viejo = anterior()
-        if viejo:
-            out["s"] = viejo
-            json.dump(out, open("stock/stock.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-        print("Se deja la lista de Salomon CR anterior.")
+        print("Sin datos de Salomon CR; no se muestra nada de ahi.")
         return
     filas, sin_match = [], set()
     fotos_cr = {}  # (modelo, color de Salomon CR) -> url de la foto
@@ -140,7 +138,10 @@ def main():
             vistos.add(k)
             s.append(f)
     s.sort(key=lambda f: (f[0], f[2], float(f[1].split()[0])))
-    out["s"] = [f[:5] for f in s]
+    # (dic 2026) Andres decidio no mostrar en la web lo disponible en Salomon CR ni las tallas agregadas a mano:
+    # la pagina solo muestra el stock propio del ERP. Salomon CR se sigue leyendo solo para las fotos oficiales.
+    out.pop("s", None)
+    s = []
     json.dump(out, open("stock/stock.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     # Lista para el ERP (seccion Compras ocultas): la hoja la importa con IMPORTDATA
     with open("stock/ocultas.csv", "w", encoding="utf-8", newline="") as fh:
@@ -148,7 +149,7 @@ def main():
         w.writerow(["Modelo", "Color", "Talla", "Precio", "Promo", "Origen"])
         for f in s:
             w.writerow([f[0], f[2], f[1], f[3], f[4] or "", "Agregada" if len(f) > 5 else "Salomon CR"])
-    print("Salomon CR:", len(s), "tallas disponibles")
+    print("Salomon CR: no se muestra en la web (solo fotos)")
     try:
         fotos_alta(fotos_cr, nombres_cr)
     except Exception as e:
