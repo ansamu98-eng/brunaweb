@@ -332,6 +332,12 @@ def fotos_alta(fotos_cr, nombres_cr):
             alta[clave] = ("https:" + url) if url.startswith("//") else url
         else:
             faltan.append(clave)
+    # Fotos agregadas a mano (u otra tarea) para modelos fuera de XT-6 / GTX / Expanse: se conservan
+    for k, v in prev.items():
+        if k.startswith("_") or k in alta or "|" not in k:
+            continue
+        if k.split("|", 1)[0] not in lineas:
+            alta[k] = v
     alta["_sin_foto"] = sorted(faltan)
     json.dump(alta, open("stock/fotos_alta.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
     print("Fotos en alta:", len(alta), "| sin foto oficial:", len(faltan))
