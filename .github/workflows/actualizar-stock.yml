@@ -41,7 +41,9 @@ jobs:
               regular, promo = (antes, precio) if antes and antes > precio else (precio, 0)
               if (r.get('Estado') or '').strip().lower().startswith('preorden'):
                   # Preordenes web: modelos que se muestran como En camino (no son inventario)
-                  pre.append([modelo, color, talla, regular, promo]); continue
+                  fila = [modelo, color, talla, regular, promo]
+                  if 'salida' in (r.get('Estado') or '').lower(): fila.append('S')  # colorway saliendo de temporada
+                  pre.append(fila); continue
               item = [modelo, talla, color, 'L' if listo else 'C', regular, promo]
               eta = (r.get('Llegada estimada') or '').strip().lstrip("'")
               if not listo and eta: item.append(eta)
