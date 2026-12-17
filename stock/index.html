@@ -435,7 +435,9 @@ function expandTallas(txt){
   return out;
 }
 let ALIAS = {};
-// Colorways saliendo de temporada (marcados en el ERP): lo ya comprado sale normal; las tallas sin comprar se ofrecen "bajo pedido" y se confirman por DM
+// Colores fuera de temporada (marcados en el ERP): etiqueta en la tarjeta y aviso en la ficha. Lo ya comprado sale normal; las tallas sin comprar se confirman por DM
+let SALIDA = new Set();
+const isSal = g => SALIDA.has(g.key);
 const aliasColor = c => { const k = String(c||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(); return ALIAS[k] || String(c||"").trim(); };
 function cleanItem(i){ return {sal:!!i.sal, modelo:String(i.modelo||"").replace(/\s*\(.*?\)\s*/g," ").trim(), talla:String(i.talla||"").trim(), color:aliasColor(i.color), estado:String(i.estado||""), precio:Number(i.precio)||0, promo:Number(i.promo)||0, pre:!!i.pre, eta:String(i.eta||"")}; }
 function usSize(i){ const m = i.talla.match(/^([\d.]+)\s*US\s*(Women|Men)$/i); return m ? {v:parseFloat(m[1]), w:/women/i.test(m[2])} : null; }
@@ -450,8 +452,8 @@ function parseStock(d){
   const listoK = new Set(real.filter(ready).map(canonKey)), sK = new Set(), sAdd = [];
   (d.s||[]).forEach(a => { const it = cleanItem({modelo:a[0], talla:a[1], color:a[2], estado:"Listo para entrega", precio:a[3], promo:a[4]}); it.sc = 1; const k = canonKey(it); if (!it.modelo || listoK.has(k) || sK.has(k)) return; sK.add(k); sAdd.push(it); });
   real = real.filter(i => ready(i) || !sK.has(canonKey(i))).concat(sAdd);
-  const have = new Set(real.map(canonKey)), pre = [];
-  (d.p||[]).forEach(a => { const sal = a[5] === "S"; expandTallas(a[2]).forEach(t => {
+  const have = new Set(real.map(canonKey)), pre = []; SALIDA = new Set();
+  (d.p||[]).forEach(a => { const sal = a[5] === "S"; if (sal) SALIDA.add(keyOf(cleanItem({modelo:a[0], color:a[1]}))); expandTallas(a[2]).forEach(t => {
     const it = cleanItem({modelo:a[0], color:a[1], talla:t, estado:"En camino", precio:a[3], promo:a[4], pre:1, eta: sal ? "" : PRE_ETA}); if (sal) it.sal = 1;
     const k = canonKey(it); if (have.has(k)) return; have.add(k); pre.push(it);
   }); });
@@ -617,11 +619,11 @@ function cardHTML(g, way){
   const keep = i => pm ? isPromo(i) : (way ? !ready(i) : ready(i));
   const rel = g.items.filter(i => (!state.size || i.talla===state.size) && keep(i));
   if (pm) way = !rel.some(ready);
-  const sizes = uniqSizes(rel).map(pm ? sizeLong : sizeShort);
-  const tl = state.size ? "" : `<div class="tl">${sizes.length>1?"Tallas":"Talla"} ${esc(sizes.join(" · "))}</div>`;
+  const relR = rel.filter(i=>!i.sal), sizes = uniqSizes(relR.length ? relR : rel).map(pm ? sizeLong : sizeShort), masSal = relR.length && rel.some(i=>i.sal);
+  const tl = state.size ? "" : `<div class="tl">${sizes.length>1?"Tallas":"Talla"} ${esc(sizes.join(" · "))}${masSal ? " · otras tallas a confirmar" : ""}</div>`;
   const pr = priceFor(rel);
   return `<button class="card" data-k="${esc(g.key)}">
-    <div class="ph" style="${phStyle(g)}">${pictureHTML(g)}<span class="badge${way?" way":""}${!way && scOnly(rel)?" sc":""}">${way ? "En camino" : "Disponible"}</span>${promoBadge(rel)}</div>
+    <div class="ph" style="${phStyle(g)}">${pictureHTML(g)}<span class="badge${way?" way":""}${!way && scOnly(rel)?" sc":""}">${way ? "En camino" : "Disponible"}</span>${promoBadge(rel)}${isSal(g)?'<span class="sal">Fuera de temporada</span>':''}</div>
     <div class="tx"><span class="mdl">${esc(modelName(g.modelo))}</span><span class="clr">${esc(g.color)}</span>${tl}${etaLine(rel, way)}${pr?`<span class="pr">${pr}</span>`:""}</div>
   </button>`;
 }
@@ -653,20 +655,20 @@ function drawSheet(){
   const prTxt = pr ? pr.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
   const etaTxt = pickSize && !selReady && etaDate(sel) ? " (" + etaPhrase(etaDate(sel), 1).toLowerCase() + ")" : "";
   const msg = pickSize
-    ? `¡Hola Bruna! Quiero pedir estos:\n• ${modelName(g.modelo)} ${g.color}\n• Talla ${sizeLong(pickSize)}${cmOf(pickSize)?" ("+cmOf(pickSize)+")":""}\n• ${selReady ? "Entrega inmediata" : sal ? "Pocas unidades en camino (color saliendo de temporada)" : "Viene en camino"+etaTxt}${prTxt ? " · "+prTxt : ""}\n${parUrl}\n${selReady ? "¿Me ayudan con el pedido?" : sal ? "¿Me confirman si hay disponibilidad para reservarlos?" : "¿Cómo hago para reservarlos?"}`
+    ? `¡Hola Bruna! Quiero pedir estos:\n• ${modelName(g.modelo)} ${g.color}\n• Talla ${sizeLong(pickSize)}${cmOf(pickSize)?" ("+cmOf(pickSize)+")":""}\n• ${selReady ? "Entrega inmediata" : sal ? "Talla limitada (color fuera de temporada)" : "Viene en camino"+etaTxt}${prTxt ? " · "+prTxt : ""}\n${parUrl}\n${selReady ? "¿Me ayudan con el pedido?" : sal ? "¿Me confirman disponibilidad y precio para reservarlos?" : "¿Cómo hago para reservarlos?"}`
     : `¡Hola Bruna! Me interesan los ${modelName(g.modelo)} ${g.color}. ¿Qué tallas tienen?\n${parUrl}`;
-  const ctaTxt = !pickSize ? "Elegí tu talla para pedir" : selReady ? "Pedir por Instagram" : sal ? "Confirmar reserva por Instagram" : "Reservar por Instagram";
+  const ctaTxt = !pickSize ? "Elegí tu talla para pedir" : selReady ? "Pedir por Instagram" : sal ? "Confirmar disponibilidad por DM" : "Reservar por Instagram";
   $("sheet").innerHTML = `<div class="grab"></div><button class="x" id="close" aria-label="Cerrar">×</button>
     ${galleryHTML(g)}
     <div class="body">
       <div class="mdl">${esc(modelName(g.modelo))}</div>
       <h3>${esc(g.color)}</h3>
       ${pr?`<div class="pr">${pr}</div>`:""}
-      ${sal ? `<div class="salnote"><b>Color saliendo de temporada.</b> Pocas unidades en camino: confirmá por DM para reservar.</div>` : ""}
+      ${isSal(g) ? `<div class="salnote"><b>Color fuera de temporada</b><br>Las tallas disponibles son limitadas y el precio puede variar. Antes de reservar, escribinos por DM para confirmar disponibilidad.</div>` : ""}
       ${pickSize && !selReady && etaDate(sel) ? `<div class="eta">${etaPhrase(etaDate(sel), 1)}</div>` : ""}
       ${rS.length?`<div class="grp"><div class="t"><i style="background:var(--ready)"></i>Listos para entregar <span>· 1 a 2 días hábiles</span></div><div class="tags">${tagRow(rS)}</div></div>`:""}
       ${wS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Vienen en camino <span>· reservá o apartá</span></div><div class="tags">${tagRow(wS)}</div></div>`:""}
-      ${sS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Pocas unidades en camino <span>· color saliendo de temporada, confirmá por DM para reservar</span></div><div class="tags">${tagRow(sS)}</div></div>`:""}
+      ${sS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Tallas limitadas <span>· sujetas a confirmación por DM</span></div><div class="tags">${tagRow(sS)}</div></div>`:""}
       <div class="cta stick">
         <a class="btn main${pickSize?"":" off"}" href="https://ig.me/m/${IG_USER}" target="_blank" rel="noopener" id="ig">${ctaTxt}</a>
         <div class="paso">${pickSize ? "Al tocar, copiamos tu pedido y se abre nuestro chat: solo pegalo y envialo. Sujeto a confirmación de disponibilidad." : "Tocá tu talla arriba y te armamos el pedido."}</div>
