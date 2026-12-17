@@ -175,10 +175,24 @@
   .btn.ghost{background:transparent;color:var(--ink);border:1px solid #cfc8bf}
   .cta.stick{position:sticky;bottom:0;z-index:3;background:var(--bg,#FAF6F0);padding:12px 0 6px;margin-top:18px}
   .btn.off{opacity:.55}
+  .howto{margin:26px auto 0;max-width:640px;border:1px solid var(--hair);border-radius:16px;padding:18px 18px 16px;background:#fff}
+  .howto h2{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0 0 12px}
+  .howto ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .howto li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:13.5px;font-weight:300;line-height:1.5}
+  .howto li>i{width:26px;height:26px;border-radius:50%;background:var(--coral);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
+  .howto li b{font-weight:500;display:block}
+  .howto .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .howto .acts button{border:1px solid var(--hair);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink);cursor:pointer;min-height:36px}
+  .howto .k{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px 0 1px;vertical-align:1px}
+  .orden .t{font-weight:500;font-size:15px;margin:0 0 8px}
+  .orden .msgbox{text-align:left;white-space:pre-wrap;font:inherit;font-size:13px;font-weight:300;background:#faf6f2;border:1px dashed var(--hair);border-radius:12px;padding:12px;margin:0 0 12px;user-select:all;-webkit-user-select:all;max-height:180px;overflow:auto}
+  .orden .btn{width:100%;margin-top:8px}
+  .orden .btn.done{background:var(--ready)}
+  .orden .btn.ghost.go{border-color:var(--coral);color:var(--coral)}
   .paso{font-size:12px;color:var(--mute,#75655B);text-align:center;margin-top:7px}
   .garant{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--ink,#4A3428)}
   .garant span::before{content:"✓ ";color:var(--ready,#2f7d55);font-weight:600}
-  .tags.flash{animation:flash 1s ease 2}
+  .tags.flash,.sizes.flash{animation:flash 1s ease 2}
   @keyframes flash{50%{box-shadow:0 0 0 3px rgba(248,80,59,.35);border-radius:14px}}
   @media (prefers-reduced-motion:reduce){.tags.flash{animation:none}}
   .note{font-size:12.5px;color:var(--mute);margin-top:12px;font-weight:300}
@@ -242,6 +256,15 @@
     <div class="legend" id="legend"><span><i style="background:var(--ready)"></i>Disponible hoy</span><span><i style="background:var(--way)"></i>Viene en camino</span></div>
     <div class="uni" id="uni"><b>Salomon es unisex:</b> tu talla de hombre + 1 = tu talla de mujer (8.5 hombre = 9.5 mujer). Debajo de cada talla va su medida JP, la que trae la etiqueta de tus tenis.</div>
     <button class="guia-btn" id="guiaBtn"><div><b>¿Dudas con tu talla?</b><span>Mirá la guía de tallas de Salomon: UK, EU, US y JP.</span></div><i>›</i></button>
+  </section>
+
+  <section class="howto" aria-labelledby="howtoT">
+    <h2 id="howtoT">Cómo pedir en 3 pasos</h2>
+    <ol>
+      <li><i>1</i><div><b>Elegí tu talla</b>Tocá Mujer u Hombre y tu número aquí arriba. Abajo te aparece todo lo que hay en tu talla.<div class="acts"><button type="button" id="hgTalla">Elegir mi talla</button><button type="button" id="hgGuia">No sé mi talla</button></div></div></li>
+      <li><i>2</i><div><b>Elegí el par</b>Buscá por color o modelo y tocá el par para ver sus tallas. <span class="k" style="background:var(--ready)"></span>disponible hoy, <span class="k" style="background:var(--way)"></span>viene en camino (lo reservás) y "Próximo restock" es preorden.<div class="acts"><button type="button" id="hgColor">Buscar por color</button></div></div></li>
+      <li><i>3</i><div><b>Pedilo por Instagram</b>Tocá "Pedir" o "Reservar": te armamos el mensaje con tu par y tu talla. Copialo, pegalo en nuestro chat de Instagram y envialo. Te confirmamos y te pasamos cómo pagar.</div></li>
+    </ol>
   </section>
 
   <div class="tools" id="tools">
@@ -651,8 +674,9 @@ function drawSheet(){
   const copy = async () => { try { await navigator.clipboard.writeText(msg); toast("Mensaje copiado. Pegalo en nuestro chat."); return true; } catch(e){ return false; } };
   $("copy").onclick = async () => { if (!await copy()) toast(msg, 6000); };
   $("ig").addEventListener("click", ev => {
-    if (!pickSize){ ev.preventDefault(); const t = $("sheet").querySelector(".tags"); if (t){ t.scrollIntoView({behavior:"smooth", block:"center"}); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); } toast("Primero elegí tu talla"); return; }
-    copy();
+    ev.preventDefault();
+    if (!pickSize){ const t = $("sheet").querySelector(".tags"); if (t){ t.scrollIntoView({behavior:"smooth", block:"center"}); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); } toast("Primero elegí tu talla"); return; }
+    showOrder(msg, selReady);
     gcEvent("pedir-"+slugOf(g), "Pedir "+modelName(g.modelo)+" "+g.color);
     try {
       const lst = sel.filter(ready).length ? sel.filter(ready) : sel, ps = lst.filter(i=>i.precio);
@@ -674,6 +698,30 @@ function drawSheet(){
     try { window.metaTrack && metaTrack("Lead", {content_name: modelName(g.modelo)+" "+g.color}); } catch(e){}
     try { navigator.clipboard.writeText(m); toast("Mensaje copiado. Agregá tu talla y envialo."); } catch(e){}
   });
+}
+// Paso intermedio del pedido: se ve el mensaje, se copia con un botón y luego se abre Instagram
+function showOrder(msg, isReady){
+  const cta = $("sheet").querySelector(".cta"); if (!cta) return;
+  cta.classList.remove("stick");
+  cta.innerHTML = `<div class="orden">
+      <div class="t">${isReady ? "Tu pedido está listo" : "Tu reserva está lista"}</div>
+      <pre class="msgbox" id="omsg">${esc(msg)}</pre>
+      <button class="btn main" type="button" id="ocopy">1. Copiar mensaje</button>
+      <a class="btn ghost" id="oig" href="https://ig.me/m/${IG_USER}" target="_blank" rel="noopener">2. Abrir Instagram y pegarlo</a>
+      <div class="paso">En el chat de @${IG_USER}, mantené el dedo en la casilla de escribir, tocá <b>Pegar</b> y envialo. Te confirmamos disponibilidad y cómo pagar.</div>
+      <div class="paso"><button class="linkbtn" type="button" id="oback">Cambiar talla</button></div>
+    </div>`;
+  cta.scrollIntoView({behavior:"smooth", block:"center"});
+  const b = $("ocopy"), go = $("oig");
+  const ok = () => { b.textContent = "✓ Mensaje copiado"; b.classList.add("done"); go.classList.add("go"); };
+  const doCopy = async () => { try { await navigator.clipboard.writeText(msg); ok(); toast("Copiado. Ahora abrí Instagram y pegalo."); return true; } catch(e){
+      const r = document.createRange(); r.selectNodeContents($("omsg")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+      try { if (document.execCommand("copy")) { ok(); toast("Copiado. Ahora abrí Instagram y pegalo."); return true; } } catch(e2){}
+      toast("Mantené presionado el mensaje para copiarlo", 5000); return false; } };
+  b.onclick = doCopy;
+  go.addEventListener("click", () => { navigator.clipboard && navigator.clipboard.writeText(msg).catch(()=>{}); try { const g = current; gcEvent("abrir-ig-"+slugOf(g), "Abrir IG "+modelName(g.modelo)+" "+g.color); } catch(e){} });
+  $("oback").onclick = () => drawSheet();
+  doCopy();
 }
 function galleryHTML(g){
   const c = fotoOf(g);
@@ -754,6 +802,15 @@ function showUpdated(ts){
   $("sizebarB").onclick = () => $("sizes").scrollIntoView({behavior: "smooth", block: "center"});
   if (wantsGuide()) openGuide();
   openFromHash();
+})();
+
+// Guía "Cómo pedir": atajos
+(function(){
+  const flash = el => { if(!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); };
+  const t = $("hgTalla"), g = $("hgGuia"), c = $("hgColor");
+  if (t) t.onclick = () => { $("seg").scrollIntoView({behavior:"smooth", block:"start"}); flash($("sizes")); };
+  if (g) g.onclick = () => openGuide();
+  if (c) c.onclick = () => { $("tools").scrollIntoView({behavior:"smooth", block:"start"}); setTimeout(() => { const q = $("q"); q.focus(); q.placeholder = "Escribí un color: negro, blanco, café…"; }, 450); };
 })();
 </script>
 
