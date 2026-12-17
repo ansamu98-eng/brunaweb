@@ -621,7 +621,7 @@ function cardHTML(g, way){
   const tl = state.size ? "" : `<div class="tl">${sizes.length>1?"Tallas":"Talla"} ${esc(sizes.join(" · "))}</div>`;
   const pr = priceFor(rel);
   return `<button class="card" data-k="${esc(g.key)}">
-    <div class="ph" style="${phStyle(g)}">${pictureHTML(g)}<span class="badge${way?" way":""}${!way && scOnly(rel)?" sc":""}">${way ? (rel.length && rel.every(i=>i.sal) ? "Bajo pedido" : "En camino") : "Disponible"}</span>${promoBadge(rel)}</div>
+    <div class="ph" style="${phStyle(g)}">${pictureHTML(g)}<span class="badge${way?" way":""}${!way && scOnly(rel)?" sc":""}">${way ? "En camino" : "Disponible"}</span>${promoBadge(rel)}</div>
     <div class="tx"><span class="mdl">${esc(modelName(g.modelo))}</span><span class="clr">${esc(g.color)}</span>${tl}${etaLine(rel, way)}${pr?`<span class="pr">${pr}</span>`:""}</div>
   </button>`;
 }
@@ -653,20 +653,20 @@ function drawSheet(){
   const prTxt = pr ? pr.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
   const etaTxt = pickSize && !selReady && etaDate(sel) ? " (" + etaPhrase(etaDate(sel), 1).toLowerCase() + ")" : "";
   const msg = pickSize
-    ? `¡Hola Bruna! Quiero pedir estos:\n• ${modelName(g.modelo)} ${g.color}\n• Talla ${sizeLong(pickSize)}${cmOf(pickSize)?" ("+cmOf(pickSize)+")":""}\n• ${selReady ? "Entrega inmediata" : sal ? "Bajo pedido (color saliendo de temporada)" : "Viene en camino"+etaTxt}${prTxt ? " · "+prTxt : ""}\n${parUrl}\n${selReady ? "¿Me ayudan con el pedido?" : sal ? "¿Me confirman si todavía lo pueden conseguir en mi talla?" : "¿Cómo hago para reservarlos?"}`
+    ? `¡Hola Bruna! Quiero pedir estos:\n• ${modelName(g.modelo)} ${g.color}\n• Talla ${sizeLong(pickSize)}${cmOf(pickSize)?" ("+cmOf(pickSize)+")":""}\n• ${selReady ? "Entrega inmediata" : sal ? "Pocas unidades en camino (color saliendo de temporada)" : "Viene en camino"+etaTxt}${prTxt ? " · "+prTxt : ""}\n${parUrl}\n${selReady ? "¿Me ayudan con el pedido?" : sal ? "¿Me confirman si hay disponibilidad para reservarlos?" : "¿Cómo hago para reservarlos?"}`
     : `¡Hola Bruna! Me interesan los ${modelName(g.modelo)} ${g.color}. ¿Qué tallas tienen?\n${parUrl}`;
-  const ctaTxt = !pickSize ? "Elegí tu talla para pedir" : selReady ? "Pedir por Instagram" : sal ? "Consultar disponibilidad por Instagram" : "Reservar por Instagram";
+  const ctaTxt = !pickSize ? "Elegí tu talla para pedir" : selReady ? "Pedir por Instagram" : sal ? "Confirmar reserva por Instagram" : "Reservar por Instagram";
   $("sheet").innerHTML = `<div class="grab"></div><button class="x" id="close" aria-label="Cerrar">×</button>
     ${galleryHTML(g)}
     <div class="body">
       <div class="mdl">${esc(modelName(g.modelo))}</div>
       <h3>${esc(g.color)}</h3>
       ${pr?`<div class="pr">${pr}</div>`:""}
-      ${sal ? `<div class="salnote"><b>Talla bajo pedido.</b> Este color está saliendo de temporada y quedan pocas unidades en tiendas. Antes de reservar te confirmamos por DM si lo conseguimos en tu talla.</div>` : ""}
+      ${sal ? `<div class="salnote"><b>Color saliendo de temporada.</b> Pocas unidades en camino: confirmá por DM para reservar.</div>` : ""}
       ${pickSize && !selReady && etaDate(sel) ? `<div class="eta">${etaPhrase(etaDate(sel), 1)}</div>` : ""}
       ${rS.length?`<div class="grp"><div class="t"><i style="background:var(--ready)"></i>Listos para entregar <span>· 1 a 2 días hábiles</span></div><div class="tags">${tagRow(rS)}</div></div>`:""}
       ${wS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Vienen en camino <span>· reservá o apartá</span></div><div class="tags">${tagRow(wS)}</div></div>`:""}
-      ${sS.length?`<div class="grp"><div class="t"><i style="background:#b9a99a"></i>Bajo pedido <span>· color saliendo de temporada, confirmamos por DM</span></div><div class="tags">${tagRow(sS)}</div></div>`:""}
+      ${sS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Pocas unidades en camino <span>· color saliendo de temporada, confirmá por DM para reservar</span></div><div class="tags">${tagRow(sS)}</div></div>`:""}
       <div class="cta stick">
         <a class="btn main${pickSize?"":" off"}" href="https://ig.me/m/${IG_USER}" target="_blank" rel="noopener" id="ig">${ctaTxt}</a>
         <div class="paso">${pickSize ? "Al tocar, copiamos tu pedido y se abre nuestro chat: solo pegalo y envialo. Sujeto a confirmación de disponibilidad." : "Tocá tu talla arriba y te armamos el pedido."}</div>
