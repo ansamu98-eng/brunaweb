@@ -107,6 +107,7 @@
   .ph .sal{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:400;padding:3px 9px;background:#2b211c;color:#fff;border-radius:999px}
   .salnote{background:#faf3ea;border:1px solid #efd9c1;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:300;line-height:1.5;margin:8px 0 4px}
   .salnote b{font-weight:500}
+  .card .saltx{display:block;font-size:12px;font-weight:500;color:#8a4b1f;margin-top:2px}
   .ph .badge.sc{color:var(--sc);border-color:#efd9c1}
   .ph .badge.sc::before{background:var(--sc)}
   .off{position:absolute;right:10px;top:10px;color:var(--coral-d);background:rgba(255,255,255,.92);border:1px solid #f6d3cd;font-size:11.5px;font-weight:500;padding:4px 9px;border-radius:999px}
@@ -436,6 +437,8 @@ function expandTallas(txt){
 }
 let ALIAS = {};
 // Colores fuera de temporada (marcados en el ERP): etiqueta en la tarjeta y aviso en la ficha. Lo ya comprado sale normal; las tallas sin comprar se confirman por DM
+// Colores fuera de temporada (fijo aquí para que no dependa de la hoja): solo se muestran los pares que quedan
+const SALIDA_FIJA = ["Burro / Bitter Chocolate", "Black Coffee / French Toast"];
 let SALIDA = new Set();
 const isSal = g => SALIDA.has(g.key);
 const aliasColor = c => { const k = String(c||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(); return ALIAS[k] || String(c||"").trim(); };
@@ -453,7 +456,11 @@ function parseStock(d){
   (d.s||[]).forEach(a => { const it = cleanItem({modelo:a[0], talla:a[1], color:a[2], estado:"Listo para entrega", precio:a[3], promo:a[4]}); it.sc = 1; const k = canonKey(it); if (!it.modelo || listoK.has(k) || sK.has(k)) return; sK.add(k); sAdd.push(it); });
   real = real.filter(i => ready(i) || !sK.has(canonKey(i))).concat(sAdd);
   const have = new Set(real.map(canonKey)), pre = []; SALIDA = new Set();
-  (d.p||[]).forEach(a => { const sal = a[5] === "S"; if (sal) SALIDA.add(keyOf(cleanItem({modelo:a[0], color:a[1]}))); expandTallas(a[2]).forEach(t => {
+  SALIDA_FIJA.forEach(c => SALIDA.add(keyOf(cleanItem({modelo:"Salomon XT-6", color:c}))));
+  (d.p||[]).forEach(a => { const sal = a[5] === "S" || SALIDA_FIJA.some(c => c.toLowerCase() === String(a[1]||"").toLowerCase().trim());
+    // Fuera de temporada: no se ofrecen tallas por preorden, solo los pares reales que quedan
+    if (sal){ SALIDA.add(keyOf(cleanItem({modelo:a[0], color:a[1]}))); return; }
+    expandTallas(a[2]).forEach(t => {
     const it = cleanItem({modelo:a[0], color:a[1], talla:t, estado:"En camino", precio:a[3], promo:a[4], pre:1, eta: sal ? "" : PRE_ETA}); if (sal) it.sal = 1;
     const k = canonKey(it); if (have.has(k)) return; have.add(k); pre.push(it);
   }); });
@@ -624,7 +631,7 @@ function cardHTML(g, way){
   const pr = priceFor(rel);
   return `<button class="card" data-k="${esc(g.key)}">
     <div class="ph" style="${phStyle(g)}">${pictureHTML(g)}<span class="badge${way?" way":""}${!way && scOnly(rel)?" sc":""}">${way ? "En camino" : "Disponible"}</span>${promoBadge(rel)}${isSal(g)?'<span class="sal">Fuera de temporada</span>':''}</div>
-    <div class="tx"><span class="mdl">${esc(modelName(g.modelo))}</span><span class="clr">${esc(g.color)}</span>${tl}${etaLine(rel, way)}${pr?`<span class="pr">${pr}</span>`:""}</div>
+    <div class="tx"><span class="mdl">${esc(modelName(g.modelo))}</span><span class="clr">${esc(g.color)}</span>${tl}${isSal(g) ? '<span class="saltx">Fuera de temporada · últimas tallas</span>' : etaLine(rel, way)}${pr?`<span class="pr">${pr}</span>`:""}</div>
   </button>`;
 }
 
@@ -664,7 +671,7 @@ function drawSheet(){
       <div class="mdl">${esc(modelName(g.modelo))}</div>
       <h3>${esc(g.color)}</h3>
       ${pr?`<div class="pr">${pr}</div>`:""}
-      ${isSal(g) ? `<div class="salnote"><b>Color fuera de temporada</b><br>Las tallas disponibles son limitadas y el precio puede variar. Antes de reservar, escribinos por DM para confirmar disponibilidad.</div>` : ""}
+      ${isSal(g) ? `<div class="salnote"><b>Este color ya está fuera de temporada.</b><br>Solo quedan las tallas que ves aquí abajo. Las demás tallas ya no están disponibles y todo el restock que viene en camino ya está reservado.<br>¿Tenés dudas? Escribinos por DM y te ayudamos.</div>` : ""}
       ${pickSize && !selReady && etaDate(sel) ? `<div class="eta">${etaPhrase(etaDate(sel), 1)}</div>` : ""}
       ${rS.length?`<div class="grp"><div class="t"><i style="background:var(--ready)"></i>Listos para entregar <span>· 1 a 2 días hábiles</span></div><div class="tags">${tagRow(rS)}</div></div>`:""}
       ${wS.length?`<div class="grp"><div class="t"><i style="background:var(--way)"></i>Vienen en camino <span>· reservá o apartá</span></div><div class="tags">${tagRow(wS)}</div></div>`:""}
