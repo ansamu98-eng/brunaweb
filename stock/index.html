@@ -545,7 +545,7 @@ function render(){
   if (!state.size){
     // Vista general: todo lo listo en esta categoría
     const gs = groups(vis(pool));
-    const r = gs.filter(g=>g.items.some(ready)).sort((a,b)=>homeFirst(a,b)||sortG(a,b)), w = gs.filter(g=>!g.items.some(ready)).sort(sortG);
+    const r = gs.filter(g=>g.items.some(ready)).sort((a,b)=>homeFirst(a,b)||sortG(a,b)), w = gs.filter(g=>!g.items.some(ready) || g.items.some(i=>!ready(i) && !i.pre)).sort(sortG); // también los colores con pares listos que además tienen pares reales en camino
     out.innerHTML = (!gs.length && filtering()) ? noRes() : `<div class="start"><img src="../assets/cisne.png" alt=""><b>Tocá tu talla arriba</b>Te mostramos solo lo que hay en tu número. Mientras tanto, esto es lo que tenemos.</div>`
       + section("Listos para entregarte","Hoy","ready", "Lo tenemos en nuestras manos.", r, false)
       + (w.length ? section("Vienen en camino","Muy pronto","way","Podés reservarlos o apartarlos desde ya.", w, true) : "");
@@ -623,7 +623,8 @@ function section(title, pill, cls, sub, gs, way){
 }
 function cardHTML(g, way){
   const pm = way==="promo";
-  const keep = i => pm ? isPromo(i) : (way ? !ready(i) : ready(i));
+  const mixto = way && !pm && g.items.some(ready);
+  const keep = i => pm ? isPromo(i) : (way ? (!ready(i) && !(mixto && i.pre)) : ready(i));
   const rel = g.items.filter(i => (!state.size || i.talla===state.size) && keep(i));
   if (pm) way = !rel.some(ready);
   const relR = rel.filter(i=>!i.sal), sizes = uniqSizes(relR.length ? relR : rel).map(pm ? sizeLong : sizeShort), masSal = relR.length && rel.some(i=>i.sal);
