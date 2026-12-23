@@ -545,7 +545,7 @@ function render(){
   if (!state.size){
     // Vista general: todo lo listo en esta categoría
     const gs = groups(vis(pool));
-    const r = gs.filter(g=>g.items.some(ready)).sort((a,b)=>homeFirst(a,b)||sortG(a,b)), w = gs.filter(g=>!g.items.some(ready) || g.items.some(i=>!ready(i) && !i.pre)).sort(sortG); // también los colores con pares listos que además tienen pares reales en camino
+    const r = gs.filter(g=>g.items.some(ready)).sort((a,b)=>homeFirst(a,b)||sortG(a,b)), w = gs.filter(g=>!g.items.some(ready) || g.items.some(i=>!ready(i) && !i.pre)).sort((a,b)=>compradoFirst(a,b)||sortG(a,b)); // también los colores con pares listos que además tienen pares reales en camino
     out.innerHTML = (!gs.length && filtering()) ? noRes() : `<div class="start"><img src="../assets/cisne.png" alt=""><b>Tocá tu talla arriba</b>Te mostramos solo lo que hay en tu número. Mientras tanto, esto es lo que tenemos.</div>`
       + section("Listos para entregarte","Hoy","ready", "Lo tenemos en nuestras manos.", r, false)
       + (w.length ? section("Vienen en camino","Muy pronto","way","Podés reservarlos o apartarlos desde ya.", w, true) : "");
@@ -553,7 +553,7 @@ function render(){
     const inSize = vis(pool.filter(i=>i.talla===state.size));
     const r = groups(inSize.filter(ready)).sort((a,b)=>homeFirst(a,b)||sortG(a,b));
     const rk = new Set(r.map(g=>g.key));
-    const w = groups(inSize.filter(i=>!ready(i))).filter(g=>!rk.has(g.key)).sort(sortG);
+    const w = groups(inSize.filter(i=>!ready(i))).filter(g=>!rk.has(g.key)).sort((a,b)=>compradoFirst(a,b)||sortG(a,b));
     const lbl = sizeShort(state.size) + (state.sys==="R" ? "" : " " + SYS[state.sys].l.toLowerCase() + (cmOf(state.size) ? ` (${cmOf(state.size)})` : ""));
     let h = "";
     h += r.length ? section(`Listos en talla ${lbl}`,"Hoy","ready","Te llegan en 1 a 2 días hábiles.", r, false)
@@ -588,6 +588,9 @@ function sortBase(a,b){ return a.modelo.localeCompare(b.modelo) || a.color.local
 const minP = g => Math.min(...g.items.map(i=>effP(i)||1e12));
 // Primero lo que está en la casa; después lo de compra oculta
 const homeFirst = (a,b) => (scOnly(a.items)?1:0) - (scOnly(b.items)?1:0);
+// En "Vienen en camino": primero los colores con pares ya comprados, después los que son solo preorden web
+const comprado = g => g.items.some(i=>!ready(i) && !i.pre) ? 0 : 1;
+function compradoFirst(a,b){ return comprado(a)-comprado(b); }
 function sortG(a,b){ if (state.sort==="asc") return minP(a)-minP(b) || sortBase(a,b); if (state.sort==="desc") return minP(b)-minP(a) || sortBase(a,b); return sortBase(a,b); }
 const lineKey = m => { const l = lineOf(m); return l==="gtx" ? "gtx" : l==="xt-6" ? "lab" : "otro"; };
 const fold = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/vanilla/g,"vainilla");
