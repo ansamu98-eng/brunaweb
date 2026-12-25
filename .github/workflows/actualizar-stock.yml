@@ -75,6 +75,8 @@ jobs:
           curl -sSL -o ajustes.csv "https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Ajustes%20web" || true
           pip install --quiet pillow || true
           python3 scripts/salomon_cr.py || echo "Salomon CR fallo; se sigue sin esa lista"
+          curl -sSL -o fotos_erp.csv "https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Fotos" || true
+          python3 scripts/fotos_erp.py || echo "No se pudieron leer las fotos del ERP"
           python3 scripts/fotos_externas.py || echo "No se pudieron copiar las fotos externas"
           python3 scripts/miniaturas.py || echo "No se pudieron crear miniaturas"
           GOATCOUNTER_TOKEN="${{ secrets.GOATCOUNTER_TOKEN }}" python3 scripts/demanda.py || true
