@@ -400,7 +400,7 @@ function fotoOf(g){
     const pre = eq.length ? eq : cands.filter(x => { const t = tokColor(x.color); return want.length && want.every((w,i)=>t[i]===w); });
     if (pre.length===1) c = pre[0];
   }
-  const alta = FA[g.key]; if (alta) c = Object.assign({}, c || {}, {producto: alta});
+  const alta = FA[g.key]; if (alta && (!/^https?:/.test(alta) || LOCAL[alta] || !c)) c = Object.assign({}, c || {}, {producto: alta}); // un link externo que todavía no se copió a la web no reemplaza una foto que ya funciona
   // Fotos de otras tiendas ya copiadas a stock/fotos (scripts/fotos_externas.py)
   if (c && (LOCAL[c.producto] || LOCAL[c.ambiente])) c = Object.assign({}, c, {producto: LOCAL[c.producto] || c.producto, ambiente: LOCAL[c.ambiente] || c.ambiente});
   return fotoCache[g.key] = c || null;
