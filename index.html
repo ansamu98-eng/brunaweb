@@ -129,6 +129,34 @@
   footer{text-align:center;padding:40px 20px 34px;color:var(--muted);font-size:12.5px}
   footer img{width:42px;display:block;margin:0 auto 8px}
   footer nav{display:flex;justify-content:center;gap:18px;margin-top:12px;font-weight:500;color:var(--choco)}
+
+/* ===== Movimiento: corto, con propósito y respetando "reducir movimiento" ===== */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+.btn,.sz,.chip,.seg button,.card,.pc,.way{-webkit-tap-highlight-color:transparent}
+.btn{transition:transform 160ms var(--ease-out),background-color 150ms ease,color 150ms ease}
+.btn:active,.sz:active,.chip:active{transform:scale(0.97)}
+.card:active,.pc:active{transform:scale(0.985)}
+.sz{transition:border-color 150ms ease,background-color 150ms ease,transform 160ms var(--ease-out)}
+.chip{transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+.card,.pc{transition:transform 160ms var(--ease-out)}
+.dots i{transition:width 300ms var(--ease-out),background-color 300ms ease}
+.way .chev{transition:transform 200ms var(--ease-out)}
+/* Avisos: suben y se desvanecen, y salen por el mismo camino */
+.toast{visibility:hidden;transform:translate(-50%,12px);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out),visibility 0s linear 200ms}
+.toast.on{visibility:visible;transform:translate(-50%,0);transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out),visibility 0s}
+/* Hoja de detalle y su fondo: entran juntos; cerrada no se puede tocar ni tabular */
+.scrim{visibility:hidden;transition:opacity 200ms var(--ease-out),visibility 0s linear 200ms}
+.scrim.on{visibility:visible;transition:opacity 280ms var(--ease-drawer),visibility 0s}
+.sheet{visibility:hidden;transition:transform 240ms var(--ease-drawer),visibility 0s linear 240ms}
+.sheet.on{visibility:visible;transition:transform 300ms var(--ease-drawer),visibility 0s}
+/* El zoom de la foto solo con mouse (en el celular el toque deja el efecto pegado) */
+@media not all and (hover:hover) and (pointer:fine){.pc:hover .ph img,.card:hover .ph img{transform:none}.sz:hover{border-color:var(--hair)}}
+@media (prefers-reduced-motion: reduce){
+  .btn:active,.sz:active,.chip:active,.card:active,.pc:active{transform:none}
+  .toast,.toast.on{transform:translate(-50%,0)}
+  .sheet,.sheet.on{transition:visibility 0s}
+  .way .chev,.dots i{transition:none}
+}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bruna.cr">
