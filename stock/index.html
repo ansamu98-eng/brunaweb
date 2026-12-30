@@ -663,7 +663,7 @@ function cardHTML(g, way){
   const tl = state.size ? "" : `<div class="tl">${sizes.length>1?"Tallas":"Talla"} ${esc(sizes.join(" · "))}${masSal ? " · otras tallas a confirmar" : ""}</div>`;
   const pr = priceFor(rel);
   return `<button class="card" data-k="${esc(g.key)}">
-    <div class="ph" style="${phStyle(g)}">${pictureHTML(g)}<span class="badge${way?" way":""}${!way && scOnly(rel)?" sc":""}">${way ? "En camino" : "Disponible"}</span>${promoBadge(rel)}${isSal(g)?'<span class="sal">Fuera de temporada</span>':''}${NUEVO.has(g.key)?'<span class="nuevo">Nuevo color</span>':''}</div>
+    <div class="ph" style="${phStyle(g)}">${pictureHTML(g)}<span class="badge${way?" way":""}${!way && scOnly(rel)?" sc":""}">${way ? "En camino" : "Disponible"}</span>${promoBadge(rel)}${isSal(g)?'<span class="sal">Fuera de temporada</span>':''}${NUEVO.has(g.key)?'<span class="nuevo">Nuevo 2027</span>':''}</div>
     <div class="tx"><span class="mdl">${esc(modelName(g.modelo))}</span><span class="clr">${esc(g.color)}</span>${tl}${isSal(g) ? '<span class="saltx">Fuera de temporada · últimas tallas</span>' : etaLine(rel, way)}${pr?`<span class="pr">${pr}</span>`:""}</div>
   </button>`;
 }
