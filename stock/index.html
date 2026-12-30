@@ -123,6 +123,16 @@
 
   .empty{background:var(--paper);border-radius:18px;padding:30px 20px;text-align:center;color:var(--mute);font-size:14.5px;font-weight:300;margin-top:16px}
   .empty b{color:var(--ink);display:block;font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:6px}
+  .s27{display:flex;align-items:center;gap:14px;margin:0 auto 22px;max-width:640px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--ink);color:#fff;text-decoration:none;transition:transform .16s var(--ease-out,ease)}
+  .s27:active{transform:scale(.98)}
+  .s27 img{width:74px;height:56px;object-fit:cover;border-radius:12px;background:#fff;flex:none}
+  .s27 b{display:block;font-weight:600;font-size:15px}
+  .s27 span{font-size:12.5px;font-weight:300;opacity:.85}
+  .s27 i{margin-left:auto;font-style:normal;font-size:22px;opacity:.7}
+  body.season .hero{background:var(--ink)}
+  body.season .hero .slogan{color:#F8B4A8;opacity:1}
+  body.season .s27,body.season .howto{display:none}
+  .drop{display:inline-flex;align-items:center;gap:6px}
   .start{text-align:center;padding:34px 0 6px;color:var(--mute);font-weight:300}
   .start img{width:44px;opacity:.55;margin-bottom:10px}
   .start b{display:block;color:var(--ink);font-family:var(--serif);font-weight:400;font-size:22px;margin-bottom:4px}
@@ -328,6 +338,9 @@
 
 <script>
 const IG_USER = "thebruna.cr";
+// Temporada 2027: la misma página servida en /2027/ muestra solo los colores marcados "Nuevo color" en el ERP
+const SEASON = /^\/2027/.test(location.pathname);
+if (SEASON) document.body.classList.add("season");
 const state = { sys:"W", size:null, q:"", styles:[], sort:"" };
 let items = [], fotos = {}, catalogo = [], catById = {}, FA = {}, LOCAL = {};
 const $ = id => document.getElementById(id);
@@ -531,8 +544,46 @@ function priceFor(list){
 }
 const uniqSizes = list => [...new Set(list.map(i=>i.talla))].sort((a,b)=>sizeNum(a)-sizeNum(b));
 
+// ---------- Temporada 2027 ----------
+function seasonInit(){
+  items = items.filter(i => NUEVO.has(keyOf(i)));
+  const n = groups(items.filter(i=>!i.twin)).length;
+  $("updtop").style.display = "none";
+  if (!items.some(i=>sysOf(i.talla)===state.sys)) state.sys = "W";
+}
+function stockBanner(){
+  const nv = groups(items.filter(i=>!i.twin && NUEVO.has(keyOf(i)))); if (!nv.length) return;
+  const g = nv.find(x => fotoOf(x)) || nv[0], c = fotoOf(g);
+  $("seg").closest(".picker").insertAdjacentHTML("afterbegin", `<a class="s27" href="../2027/">${c ? `<img src="${esc(thumb(c.producto))}" alt="">` : ""}<div><b>Temporada 2027</b><span>${nv.length} colores nuevos de Salomon. Reservá tu talla.</span></div><i>›</i></a>`);
+}
+function renderSeason(){
+  const seg = $("seg"); seg.innerHTML = "";
+  ["W","M"].forEach(k => { if (!items.some(i=>sysOf(i.talla)===k)) return; const b = document.createElement("button"); b.textContent = SYS[k].l; b.className = state.sys===k ? "on" : ""; b.onclick = () => { if (state.sys===k) return; state.sys=k; state.size=null; go(); }; seg.appendChild(b); });
+  $("pinfo").style.display = "none"; $("legend").style.display = "none";
+  const pool = items.filter(i=>sysOf(i.talla)===state.sys);
+  $("sizelbl").textContent = "Tu talla (US " + SYS[state.sys].l.toLowerCase() + ")";
+  const sBox = $("sizes"); sBox.innerHTML = "";
+  uniqSizes(pool).forEach(t => { const b = document.createElement("button"); b.className = "sz wayonly" + (state.size===t?" on":""); const cm = cmOf(t); b.innerHTML = `<span class="dot"></span>${esc(sizeShort(t))}${cm?`<small>${cm}</small>`:""}`; b.onclick = () => { state.size = state.size===t ? null : t; go(); }; sBox.appendChild(b); });
+  const base = state.size ? pool.filter(i=>i.talla===state.size) : pool;
+  renderStyles(base);
+  const gs = groups(vis(base));
+  // Una sección por fecha de llegada, la más próxima primero
+  const by = {};
+  gs.forEach(g => { const d = etaDate(g.items); const k = d ? d.toISOString().slice(0,10) : "z"; (by[k] ??= []).push(g); });
+  const lbl = state.size ? " en talla " + sizeShort(state.size) : "";
+  let h = state.size ? "" : `<div class="start"><img src="../assets/cisne.png" alt=""><b>Tocá tu talla arriba</b>Reservás ahora y te llegan con el primer lote del año.</div>`;
+  Object.keys(by).sort().forEach(k => {
+    const list = by[k].sort(sortG), d = k==="z" ? null : new Date(k+"T00:00:00");
+    const t = !d ? "Próximamente" : isPreEta(d) ? "Llegan en " + PRE_LBL : "Llegan aprox. el " + fmtEta(d, 1);
+    h += section(t + lbl, "Nuevo 2027", "way", `${list.length} ${list.length===1?"color":"colores"}. Asegurá tu talla con reserva.`, list, "season");
+  });
+  $("out").innerHTML = gs.length ? h : (filtering() ? noRes() : `<div class="empty"><b>No hay colores nuevos en esta talla todavía</b>Escribinos y te avisamos cuando entren.</div>`);
+  bindOut();
+}
+
 // ---------- render ----------
 function render(){
+  if (SEASON) return renderSeason();
   const seg = $("seg"); seg.innerHTML = "";
   Object.entries(SYS).forEach(([k,v]) => {
     if (k==="R" && !items.some(i=>sysOf(i.talla)==="R")) return;
@@ -654,11 +705,11 @@ function section(title, pill, cls, sub, gs, way){
     <div class="grid">${gs.map(g=>cardHTML(g,way)).join("")}</div>`;
 }
 function cardHTML(g, way){
-  const pm = way==="promo";
+  const pm = way==="promo", sea = way==="season";
   const mixto = way && !pm && g.items.some(ready);
-  const keep = i => pm ? isPromo(i) : (way ? (!ready(i) && !(mixto && i.pre)) : ready(i));
+  const keep = i => sea ? true : pm ? isPromo(i) : (way ? (!ready(i) && !(mixto && i.pre)) : ready(i));
   const rel = g.items.filter(i => (!state.size || i.talla===state.size) && keep(i));
-  if (pm) way = !rel.some(ready);
+  if (pm || sea) way = !rel.some(ready);
   const relR = rel.filter(i=>!i.sal), sizes = uniqSizes(relR.length ? relR : rel).map(pm ? sizeLong : sizeShort), masSal = relR.length && rel.some(i=>i.sal);
   const tl = state.size ? "" : `<div class="tl">${sizes.length>1?"Tallas":"Talla"} ${esc(sizes.join(" · "))}${masSal ? " · otras tallas a confirmar" : ""}</div>`;
   const pr = priceFor(rel);
@@ -797,7 +848,7 @@ function openGuide(){
   const hit = $("sheet").querySelector("tr.hit"); if (hit) hit.scrollIntoView({block:"center"});
 }
 $("guiaBtn").onclick = openGuide;
-function closeSheet(){ $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); document.body.classList.remove("sheet-open"); if (/^#par-/.test(location.hash)) { try { history.replaceState(null,"","#"+SYS[state.sys].h); } catch(e){} } }
+function closeSheet(){ $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); document.body.classList.remove("sheet-open"); if (/^#par-/.test(location.hash)) { try { history.replaceState(null,"",location.pathname+"#"+SYS[state.sys].h); } catch(e){} } }
 $("scrim").onclick = closeSheet;
 document.addEventListener("keydown", e => { if (e.key==="Escape") closeSheet(); });
 let tt; function toast(t, ms=2400){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("on"), ms); }
@@ -806,7 +857,7 @@ let tt; function toast(t, ms=2400){ const el=$("toast"); el.textContent=t; el.cl
 function go(){
   if (state.size){ const tk = SYS[state.sys].h+"-"+sizeShort(state.size).toLowerCase().replace(".","-"); gcEvent("talla-"+tk, "Talla "+sizeLong(state.size)); if (!items.some(i => i.talla===state.size && ready(i))) gcEvent("sin-stock-"+tk, "Sin stock en talla "+sizeLong(state.size)); }
   const h = SYS[state.sys].h + (state.size ? "-" + sizeShort(state.size).toLowerCase().replace(".","-") : "");
-  try { if (location.hash !== "#"+h) history.replaceState(null,"","#"+h); } catch(e){}
+  try { if (location.hash !== "#"+h) history.replaceState(null,"",location.pathname+"#"+h); } catch(e){}
   render();
 }
 function fromHash(){
@@ -843,6 +894,7 @@ function showUpdated(ts){
   try {
     const r = await fetch("stock.json",{cache:"no-store"}); const d = await r.json();
     items = parseStock(d);
+    if (SEASON) seasonInit(); else stockBanner();
     showUpdated(d.updatedAt);
   } catch(e){ $("out").innerHTML = `<div class="msg">No pudimos cargar la disponibilidad. Probá de nuevo en un ratito.</div>`; return; }
   fromHash(); render();

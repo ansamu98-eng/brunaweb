@@ -81,6 +81,7 @@ jobs:
           python3 scripts/salomon_cr.py || echo "Salomon CR fallo; se sigue sin esa lista"
           curl -sSL -o fotos_erp.csv "https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Fotos" || true
           python3 scripts/fotos_erp.py || echo "No se pudieron leer las fotos del ERP"
+          python3 scripts/build_2027.py || echo "No se pudo armar la pagina 2027"
           python3 scripts/fotos_externas.py || echo "No se pudieron copiar las fotos externas"
           python3 scripts/miniaturas.py || echo "No se pudieron crear miniaturas"
           GOATCOUNTER_TOKEN="${{ secrets.GOATCOUNTER_TOKEN }}" python3 scripts/demanda.py || true
@@ -100,7 +101,7 @@ jobs:
           if old.get('i') == new.get('i') and old.get('p') == new.get('p') and old.get('s') == new.get('s') and old.get('updatedAt') == new.get('updatedAt'):
               subprocess.run(['git', 'checkout', '--', 'stock/stock.json'])
           PY
-          for f in stock/stock.json stock/ocultas.csv stock/fotos_alta.json stock/fotos stock/fotos_local.json stock/demanda.csv; do [ -e "$f" ] && git add -A "$f"; done
+          for f in stock/stock.json stock/ocultas.csv stock/fotos_alta.json stock/fotos stock/fotos_local.json stock/demanda.csv 2027/index.html; do [ -e "$f" ] && git add -A "$f"; done
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Stock automatico desde Bruna ERP"
           git push

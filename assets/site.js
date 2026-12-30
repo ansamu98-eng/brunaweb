@@ -6,11 +6,12 @@
   var variant = me.getAttribute("data-variant") || "solid";
   var IG = "thebruna.cr";
   var path = location.pathname.replace(/index\.html$/, "");
-  var page = /\/stock\/$/.test(path) ? "stock" : /\/catalogo\/$/.test(path) ? "catalogo" : /\/terminos\/$/.test(path) ? "terminos" : "inicio";
+  var page = /\/stock\/$/.test(path) ? "stock" : /\/catalogo\/$/.test(path) ? "catalogo" : /\/terminos\/$/.test(path) ? "terminos" : /\/2027\/$/.test(path) ? "t2027" : "inicio";
   var on = function (k) { return page === k ? ' class="on"' : ""; };
 
   var links =
     '<a href="' + base + 'stock/"' + on("stock") + '>Qué hay en mi talla</a>' +
+    '<a href="' + base + '2027/"' + on("t2027") + '>Temporada 2027</a>' +
     '<a href="' + base + 'stock/#promos">Descuentos</a>' +
     '<a href="' + base + 'catalogo/"' + on("catalogo") + '>Catálogo</a>' +
     '<a href="' + base + 'terminos/"' + on("terminos") + '>Términos</a>';
@@ -26,6 +27,7 @@
       '<ul>' +
         '<li><a href="' + base + '"' + on("inicio") + '><span>Inicio<small>Cómo comprar en Bruna</small></span></a></li>' +
         '<li><a href="' + base + 'stock/"' + on("stock") + '><span>Qué hay en mi talla<small>Todo lo disponible hoy</small></span></a></li>' +
+        '<li><a href="' + base + '2027/"' + on("t2027") + '><span>Temporada 2027<small>Colores nuevos de Salomon</small></span></a></li>' +
         '<li><a href="' + base + 'stock/#promos"><span>Descuentos especiales<small>Pares rebajados</small></span></a></li>' +
         '<li><a href="' + base + 'catalogo/"' + on("catalogo") + '><span>Catálogo completo<small>Todos los colores que trabajamos</small></span></a></li>' +
         '<li><a href="' + base + 'stock/#guia"><span>Guía de tallas<small>UK, EU, US y JP</small></span></a></li>' +
