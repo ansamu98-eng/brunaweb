@@ -13,7 +13,7 @@ R = [
     ('<div class="slogan">A TU PASO</div>', '<div class="slogan">COLORES NUEVOS · SALOMON</div>'),
     ('<h1>¿Qué hay en tu talla?</h1>', '<h1>Temporada 2027</h1>'),
     ('<p>Elegí tu talla y te mostramos lo que hay. Todo original, con envío a todo el país.</p>',
-     '<p>Los colores nuevos que llegan con el primer lote del año. Reservá tu talla desde ya, todo original y con envío a todo el país.</p>'),
+     '<p>Nuevos colores que se añaden al catálogo de Salomon by Bruna.</p>'),
     ('<div class="msg">Cargando lo disponible…</div>', '<div class="msg">Cargando los colores nuevos…</div>'),
 ]
 for a, b in R:

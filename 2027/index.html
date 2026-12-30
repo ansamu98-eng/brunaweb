@@ -132,7 +132,24 @@
   .s27 i{margin-left:auto;font-style:normal;font-size:22px;opacity:.7}
   body.season .hero{background:var(--ink)}
   body.season .hero .slogan{color:#F8B4A8;opacity:1}
-  body.season .s27,body.season .howto{display:none}
+  body.season .s27,body.season .howto,body.season .picker,body.season #tools{display:none}
+  .lbintro{text-align:center;max-width:52ch;margin:34px auto 26px;color:var(--mute);font-weight:300;font-size:15px}
+  .lbintro b{display:block;color:var(--ink);font-weight:500;font-size:13px;letter-spacing:.18em;margin-bottom:8px}
+  .lb{display:grid;grid-template-columns:1fr;gap:30px}
+  @media(min-width:640px){.lb{grid-template-columns:repeat(2,1fr);gap:40px 22px}}
+  @media(min-width:1000px){.lb{grid-template-columns:repeat(3,1fr)}}
+  .lbc{display:flex;flex-direction:column;align-self:start;border:0;background:none;padding:0;text-align:left;width:100%}
+  .lbc .ph{position:relative;aspect-ratio:4/5;width:100%;border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .lbc .ph:has(img){background:#f2f2f2!important}
+  .lbc .ph img{width:100%;height:100%;object-fit:contain;transition:transform .5s var(--ease-out,ease)}
+  .lbc .ph svg{width:82%}
+  @media(hover:hover) and (pointer:fine){.lbc:hover .ph img{transform:scale(1.04)}}
+  .lbc .tx{padding:16px 4px 0}
+  .lbc .mdl{display:block;font-size:12px;letter-spacing:.14em;color:var(--coral-d);font-weight:500;text-transform:uppercase}
+  .lbc .clr{display:block;font-size:clamp(22px,3vw,27px);line-height:1.15;color:var(--ink);margin-top:5px;font-weight:400}
+  .lbc .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--mute);font-weight:300}
+  .lbc .meta b{color:var(--ink);font-weight:500}
+  .lbc .ver{display:inline-block;margin-top:12px;font-size:13.5px;color:var(--ink);font-weight:500;border-bottom:1px solid currentColor;padding-bottom:1px}
   .drop{display:inline-flex;align-items:center;gap:6px}
   .start{text-align:center;padding:34px 0 6px;color:var(--mute);font-weight:300}
   .start img{width:44px;opacity:.55;margin-bottom:10px}
@@ -287,7 +304,7 @@
   <img class="swan-bg" src="../assets/cisne_blanco.png" alt="">
   <div class="slogan">COLORES NUEVOS · SALOMON</div>
   <h1>Temporada 2027</h1>
-  <p>Los colores nuevos que llegan con el primer lote del año. Reservá tu talla desde ya, todo original y con envío a todo el país.</p>
+  <p>Nuevos colores que se añaden al catálogo de Salomon by Bruna.</p>
   <div class="updtop" id="updtop"></div>
 </header>
 
@@ -558,28 +575,14 @@ function stockBanner(){
   $("seg").closest(".picker").insertAdjacentHTML("afterbegin", `<a class="s27" href="../2027/">${c ? `<img src="${esc(thumb(c.producto))}" alt="">` : ""}<div><b>Temporada 2027</b><span>${nv.length} colores nuevos de Salomon. Reservá tu talla.</span></div><i>›</i></a>`);
 }
 function renderSeason(){
-  const seg = $("seg"); seg.innerHTML = "";
-  ["W","M"].forEach(k => { if (!items.some(i=>sysOf(i.talla)===k)) return; const b = document.createElement("button"); b.textContent = SYS[k].l; b.className = state.sys===k ? "on" : ""; b.onclick = () => { if (state.sys===k) return; state.sys=k; state.size=null; go(); }; seg.appendChild(b); });
-  $("pinfo").style.display = "none"; $("legend").style.display = "none";
-  const pool = items.filter(i=>sysOf(i.talla)===state.sys);
-  $("sizelbl").textContent = "Tu talla (US " + SYS[state.sys].l.toLowerCase() + ")";
-  const sBox = $("sizes"); sBox.innerHTML = "";
-  uniqSizes(pool).forEach(t => { const b = document.createElement("button"); b.className = "sz wayonly" + (state.size===t?" on":""); const cm = cmOf(t); b.innerHTML = `<span class="dot"></span>${esc(sizeShort(t))}${cm?`<small>${cm}</small>`:""}`; b.onclick = () => { state.size = state.size===t ? null : t; go(); }; sBox.appendChild(b); });
-  const base = state.size ? pool.filter(i=>i.talla===state.size) : pool;
-  renderStyles(base);
-  const gs = groups(vis(base));
-  // Una sección por fecha de llegada, la más próxima primero
-  const by = {};
-  gs.forEach(g => { const d = etaDate(g.items); const k = d ? d.toISOString().slice(0,10) : "z"; (by[k] ??= []).push(g); });
-  const lbl = state.size ? " en talla " + sizeShort(state.size) : "";
-  let h = state.size ? "" : `<div class="start"><img src="../assets/cisne.png" alt=""><b>Tocá tu talla arriba</b>Reservás ahora y te llegan con el primer lote del año.</div>`;
-  Object.keys(by).sort().forEach(k => {
-    const list = by[k].sort(sortG), d = k==="z" ? null : new Date(k+"T00:00:00");
-    const t = !d ? "Próximamente" : isPreEta(d) ? "Llegan en " + PRE_LBL : "Llegan aprox. el " + fmtEta(d, 1);
-    h += section(t + lbl, "Nuevo 2027", "way", `${list.length} ${list.length===1?"color":"colores"}. Asegurá tu talla con reserva.`, list, "season");
-  });
-  $("out").innerHTML = gs.length ? h : (filtering() ? noRes() : `<div class="empty"><b>No hay colores nuevos en esta talla todavía</b>Escribinos y te avisamos cuando entren.</div>`);
-  bindOut();
+  const gs = groups(items.filter(i=>!i.twin)).sort((a,b) => (fotoOf(a)?0:1)-(fotoOf(b)?0:1) || sortBase(a,b));
+  const card = g => { const d = etaDate(g.items), pr = priceFor(g.items);
+    return `<button class="lbc" data-k="${esc(g.key)}"><div class="ph" style="${phStyle(g)}">${pictureHTML(g)}</div>
+      <div class="tx"><span class="mdl">Salomon ${esc(modelName(g.modelo))}</span><span class="clr">${esc(g.color)}</span>
+      <div class="meta">${pr?`<b>${pr}</b>`:""}${d?`<span>${isPreEta(d) ? "Llega en " + PRE_LBL : "Llega aprox. el " + fmtEta(d,1)}</span>`:""}</div>
+      <span class="ver">Ver tallas y reservar</span></div></button>`; };
+  $("out").innerHTML = `<div class="lbintro"><b>${gs.length} COLORES NUEVOS</b>Tocá el color que te guste para ver sus tallas y reservarlo.</div><div class="lb">${gs.map(card).join("")}</div>`;
+  $("out").querySelectorAll(".lbc").forEach(c => c.onclick = () => openSheet(c.dataset.k));
 }
 
 // ---------- render ----------
