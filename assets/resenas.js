@@ -9,7 +9,7 @@
     { t: "Llegaron súper bien!! Muchísimas gracias. De fijo nos estaremos hablando para próximas", n: "Cliente por Instagram", f: "", img: "r2.jpg" },
     { t: "Si me quedaron!!!!!!! 😍😍😍😍 están perfectos y me encantan!!! Muchísimas gracias", n: "Cliente por Instagram", f: "", img: "r5.jpg" }
   ];
-  var DATOS = [["+850", "pares vendidos desde abril 2026"], ["100%", "originales, verificados"], ["1 a 2 días", "envío a todo el país"]];
+  var DATOS = [["+1.500", "pares vendidos"], ["100%", "originales, verificados"], ["1 a 2 días", "envío a todo el país"]];
 
   var el = document.getElementById("resenas");
   if (!el) return;
