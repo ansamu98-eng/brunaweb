@@ -124,14 +124,18 @@
 
   .empty{background:var(--paper);border-radius:18px;padding:30px 20px;text-align:center;color:var(--mute);font-size:14.5px;font-weight:300;margin-top:16px}
   .empty b{color:var(--ink);display:block;font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:6px}
-  .s27{display:flex;align-items:center;gap:14px;margin:0 auto 22px;max-width:640px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--ink);color:#fff;text-decoration:none;transition:transform .16s var(--ease-out,ease)}
+  .s27{display:flex;align-items:center;gap:16px;margin:0 auto 24px;max-width:680px;padding:14px 18px 14px 14px;border-radius:22px;background:var(--ink);color:#fff;text-decoration:none;transition:transform .16s var(--ease-out,ease)}
   .s27:active{transform:scale(.98)}
-  .s27 img{width:74px;height:56px;object-fit:cover;border-radius:12px;background:#fff;flex:none}
-  .s27 b{display:block;font-weight:600;font-size:15px}
+  .s27 img{width:104px;height:78px;object-fit:cover;border-radius:12px;background:#fff;flex:none}
+  .s27 b{display:block;font-weight:700;font-size:20px;letter-spacing:-.01em}
+  .s27 b em{font-style:normal;color:#F8B4A8}
   .s27 span{font-size:12.5px;font-weight:300;opacity:.85}
   .s27 i{margin-left:auto;font-style:normal;font-size:22px;opacity:.7}
   body.season .hero{background:var(--ink)}
   body.season .hero .slogan{color:#F8B4A8;opacity:1}
+  body.season .hero{padding:54px 22px 60px}
+  .hero h1.h27{max-width:none;font-size:clamp(34px,6.5vw,56px);line-height:1}
+  .hero h1.h27 span{display:block;font-weight:700;font-size:clamp(92px,24vw,210px);line-height:.88;letter-spacing:-.045em;color:#F8B4A8;margin-top:6px}
   body.season .s27,body.season .howto,body.season .picker,body.season #tools{display:none}
   .lbintro{text-align:center;max-width:52ch;margin:34px auto 26px;color:var(--mute);font-weight:300;font-size:15px}
   .lbintro b{display:block;color:var(--ink);font-weight:500;font-size:13px;letter-spacing:.18em;margin-bottom:8px}
@@ -303,7 +307,7 @@
 <header class="hero">
   <img class="swan-bg" src="../assets/cisne_blanco.png" alt="">
   <div class="slogan">COLORES NUEVOS · SALOMON</div>
-  <h1>Temporada 2027</h1>
+  <h1 class="h27">Temporada<span>2027</span></h1>
   <p>Nuevos colores que se añaden al catálogo de Salomon by Bruna.</p>
   <div class="updtop" id="updtop"></div>
 </header>
@@ -572,7 +576,7 @@ function seasonInit(){
 function stockBanner(){
   const nv = groups(items.filter(i=>!i.twin && NUEVO.has(keyOf(i)))); if (!nv.length) return;
   const g = nv.find(x => fotoOf(x)) || nv[0], c = fotoOf(g);
-  $("seg").closest(".picker").insertAdjacentHTML("afterbegin", `<a class="s27" href="../2027/">${c ? `<img src="${esc(thumb(c.producto))}" alt="">` : ""}<div><b>Temporada 2027</b><span>${nv.length} colores nuevos de Salomon. Reservá tu talla.</span></div><i>›</i></a>`);
+  $("seg").closest(".picker").insertAdjacentHTML("afterbegin", `<a class="s27" href="../2027/">${c ? `<img src="${esc(thumb(c.producto))}" alt="">` : ""}<div><b>Temporada <em>2027</em></b><span>${nv.length} colores nuevos de Salomon. Reservá tu talla.</span></div><i>›</i></a>`);
 }
 function renderSeason(){
   const gs = groups(items.filter(i=>!i.twin)).sort((a,b) => (fotoOf(a)?0:1)-(fotoOf(b)?0:1) || sortBase(a,b));

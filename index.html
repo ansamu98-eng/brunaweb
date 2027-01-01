@@ -52,6 +52,19 @@
   .sec h2{font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
   .sec .sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
   .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .t27b{padding:26px 16px 0;max-width:1120px;margin:0 auto}
+  .t27b a{display:grid;grid-template-columns:1fr;gap:18px;background:var(--ink,#2E211A);color:#fff;border-radius:26px;padding:26px 22px;text-decoration:none;overflow:hidden;position:relative;transition:transform .18s cubic-bezier(.23,1,.32,1)}
+  .t27b a:active{transform:scale(.985)}
+  .t27k{display:inline-block;background:#F26D5B;color:#fff;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:5px 12px}
+  .t27t b{display:block;font-family:var(--serif,inherit);font-weight:500;font-size:clamp(30px,6vw,46px);line-height:1;margin-top:14px;letter-spacing:-.02em}
+  .t27t b em{display:block;font-style:normal;font-weight:700;font-size:clamp(72px,17vw,150px);line-height:.9;color:#F8B4A8;letter-spacing:-.04em}
+  .t27t p{margin:12px 0 0;font-size:15px;font-weight:300;opacity:.88;max-width:36ch}
+  .t27c{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#fff;color:var(--ink,#2E211A);font-weight:600;font-size:15px;border-radius:999px;padding:11px 20px}
+  .t27c i{font-style:normal;font-size:20px;line-height:1}
+  .t27i{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .t27i img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#F2F2F2;border-radius:16px}
+  @media(min-width:820px){.t27b a{grid-template-columns:1.05fr 1fr;align-items:center;padding:40px 44px}.t27i{gap:10px}}
+  @media(hover:hover) and (pointer:fine){.t27b a:hover .t27c{background:#F8B4A8}}
   .cat{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:#ddd center/cover;color:#fff;display:flex;align-items:flex-end}
   .cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6))}
   .cat span{position:relative;z-index:2;padding:14px;font-weight:600;font-size:17px;line-height:1.25}
@@ -59,7 +72,7 @@
   .cat.wide{grid-column:1/-1;aspect-ratio:16/8}
   .cat span.tag,.cat.wide span.tag{position:absolute;top:12px;left:12px;z-index:2;background:var(--coral);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 11px}
   .cat.wide span{font-size:20px}
-  @media(min-width:760px){.cats{grid-template-columns:repeat(4,1fr)}.cat.wide{grid-column:auto;aspect-ratio:4/5}}
+  @media(min-width:760px){.cats{grid-template-columns:repeat(3,1fr)}.cat.wide{grid-column:auto;aspect-ratio:4/5}}
 
   .full{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;background:var(--choco);color:#fff;border-radius:20px;padding:18px 18px}
   .full b{display:block;font-size:18px;font-weight:700}
@@ -208,6 +221,10 @@
   <div class="dots" id="dots"></div>
 </section>
 
+<section class="t27b"><a href="2027/" aria-label="Ver la Temporada 2027">
+  <div class="t27t"><span class="t27k">Nuevo · Salomon</span><b>Temporada<em>2027</em></b><p>Los colores nuevos que llegan con el primer lote del año. Reservá tu talla antes de que se agoten.</p><span class="t27c">Ver los colores nuevos <i>›</i></span></div>
+  <div class="t27i"><img src="stock/fotos/sm/xt6-bracken-hot-chili.webp" alt="" loading="lazy"><img src="stock/fotos/sm/xt6-clear-white-frosted-petal.webp" alt="" loading="lazy"><img src="stock/fotos/sm/xt6-hepworth-volcano.webp" alt="" loading="lazy"><img src="stock/fotos/sm/xt6-aqua-gray-slate-blue.webp" alt="" loading="lazy"></div>
+</a></section>
 <section class="sec hoy" id="hoy" hidden>
   <div class="hoy-hd">
     <div>
@@ -228,7 +245,6 @@
   <div class="cats">
     <a class="cat" href="stock/#mujer" style="background-image:url(stock/fotos/lab-21-vanilla-ice-black-silver-cloud-lifestyle.jpg)"><span>Mujer<small>Tallas US mujer</small></span></a>
     <a class="cat" href="stock/#hombre" style="background-image:url(stock/fotos/gtx-02-black-black-ftw-silver-lifestyle.jpg)"><span>Hombre<small>Tallas US hombre</small></span></a>
-    <a class="cat wide" href="2027/" style="background-image:url(stock/fotos/ext-58c463ca5bc6.jpg);background-color:#fff"><span class="tag">Nuevo</span><span>Temporada 2027<small>Los colores nuevos de Salomon. Reservá tu talla</small></span></a>
     <a class="cat wide" href="stock/#promos" style="background-image:url(stock/fotos/gtx-10-vanilla-ice-bog-shadow-green-lifestyle.jpg)"><span class="tag">-%</span><span>Descuentos especiales<small>Pares con precio rebajado, mientras duren</small></span></a>
   </div>
   <a class="full" href="catalogo/">

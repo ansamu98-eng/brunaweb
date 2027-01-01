@@ -36,3 +36,8 @@
 .sfloat.on{transform:none;opacity:1}
 .sfloat svg{width:20px;height:20px}
 body.sheet-open .sfloat{opacity:0;pointer-events:none}
+
+.snav .links a.t27n{background:#F26D5B;color:#fff;opacity:1;font-weight:700;padding:7px 14px}
+.snav .links a.t27n:hover,.snav .links a.t27n.on{background:#E05A48}
+.smenu li.t27m a{color:#D63A24}
+.smenu li.t27m a span::after{content:"Nuevo";margin-left:10px;vertical-align:middle;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#F26D5B;color:#fff;border-radius:999px;padding:3px 9px}

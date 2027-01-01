@@ -11,7 +11,7 @@ R = [
     ('content="Mirá lo disponible en tu talla en Bruna.cr: sneakers originales en Costa Rica."', 'content="Los colores nuevos de Salomon para 2027. Reservá tu talla antes de que lleguen."'),
     ('content="https://brunacr.info/stock/"', 'content="https://brunacr.info/2027/"'),
     ('<div class="slogan">A TU PASO</div>', '<div class="slogan">COLORES NUEVOS · SALOMON</div>'),
-    ('<h1>¿Qué hay en tu talla?</h1>', '<h1>Temporada 2027</h1>'),
+    ('<h1>¿Qué hay en tu talla?</h1>', '<h1 class="h27">Temporada<span>2027</span></h1>'),
     ('<p>Elegí tu talla y te mostramos lo que hay. Todo original, con envío a todo el país.</p>',
      '<p>Nuevos colores que se añaden al catálogo de Salomon by Bruna.</p>'),
     ('<div class="msg">Cargando lo disponible…</div>', '<div class="msg">Cargando los colores nuevos…</div>'),
